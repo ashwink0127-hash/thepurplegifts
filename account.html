@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account — The Purple Gifts</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="header header-small">
+  <div class="container">
+    <div class="navbar">
+      <div class="logo"><a href="index.html" class="logo-text">The Purple Gifts</a></div>
+      <nav><ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#shop">Products</a></li>
+        <li id="navAuthArea"></li>
+      </ul></nav>
+    </div>
+  </div>
+</div>
+
+<main class="account-page container">
+  <h2>My Account</h2>
+  <p id="accountEmail" class="account-email"></p>
+
+  <h3 class="orders-heading">Order History</h3>
+  <div id="ordersList" class="orders-list"></div>
+  <p id="ordersEmpty" class="orders-empty" hidden>No orders yet — <a href="index.html#shop">start shopping</a>.</p>
+  <p id="ordersLoading" class="orders-loading">Loading your orders…</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script src="auth.js"></script>
+<script>
+  const CURRENCY = "₹";
+
+  function formatPrice(n) { return CURRENCY + n.toLocaleString("en-IN"); }
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  async function loadOrders() {
+    const session = await AuthUI.requireLogin();
+    if (!session) return; // already redirected to login
+
+    document.getElementById("accountEmail").textContent = session.user.email;
+
+    const { data: orders, error } = await sbClient
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    document.getElementById("ordersLoading").hidden = true;
+
+    if (error) {
+      console.error(error);
+      document.getElementById("ordersEmpty").textContent = "Couldn't load your orders right now.";
+      document.getElementById("ordersEmpty").hidden = false;
+      return;
+    }
+
+    if (!orders || orders.length === 0) {
+      document.getElementById("ordersEmpty").hidden = false;
+      return;
+    }
+
+    const list = document.getElementById("ordersList");
+    orders.forEach(order => {
+      const card = document.createElement("div");
+      card.className = "order-card";
+      const date = new Date(order.created_at).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" });
+      const itemsHtml = (order.items || []).map(it =>
+        `<li>${escapeHtml(it.name)} × ${it.qty} — ${formatPrice(it.price * it.qty)}</li>`
+      ).join("");
+      card.innerHTML = `
+        <div class="order-card-head">
+          <span class="order-date">${date}</span>
+          <span class="order-total">${formatPrice(order.total)}</span>
+        </div>
+        <ul class="order-items">${itemsHtml}</ul>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  AuthUI.renderNavAuth();
+  loadOrders();
+</script>
+</body>
+</html>

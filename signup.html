@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up — The Purple Gifts</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="header header-small">
+  <div class="container">
+    <div class="navbar">
+      <div class="logo"><a href="index.html" class="logo-text">The Purple Gifts</a></div>
+      <nav><ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#shop">Products</a></li>
+      </ul></nav>
+    </div>
+  </div>
+</div>
+
+<main class="auth-page">
+  <div class="auth-card">
+    <h2>Create your account</h2>
+    <p class="auth-sub">Sign up to check out faster and track your orders.</p>
+
+    <p class="auth-error" id="authError" hidden></p>
+    <p class="auth-success" id="authSuccess" hidden></p>
+
+    <form id="signupForm">
+      <label class="field"><span>Full name</span><input type="text" id="signupName" required></label>
+      <label class="field"><span>Email</span><input type="email" id="signupEmail" required></label>
+      <label class="field"><span>Password</span><input type="password" id="signupPassword" required minlength="6"></label>
+      <label class="field"><span>Confirm password</span><input type="password" id="signupConfirm" required minlength="6"></label>
+      <button type="submit" class="btn btn-block">Sign Up</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script src="auth.js"></script>
+<script>
+  initSignupForm();
+</script>
+</body>
+</html>
